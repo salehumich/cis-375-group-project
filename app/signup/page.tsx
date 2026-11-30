@@ -57,13 +57,13 @@ export default function LoginPage() {
 						</div>
 					</div>
 					
-					<a
+					<link
 						className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
 						href="/inbox"
 						rel="noopener noreferrer"
 					>
 					Sign Up
-					</a>
+					</link>
 
 					<p className="mt-8 mb-8">
 						Already have an account?{" "}

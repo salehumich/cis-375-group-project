@@ -39,7 +39,7 @@ export default function LoginPage() {
 	return (
 		<div className="flex flex-col min-h-screen bg-blue-900">
 			<header className="flex justify-between bg-blue-950 p-4">
-				<a href="/">Support</a>
+				<Link href="/inbox">Inbox</Link>
 				<p>Account</p>
 			</header>
 

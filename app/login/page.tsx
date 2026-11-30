@@ -41,16 +41,16 @@ export default function LoginPage() {
 						</div>
 					</div>
 					
-					<a
+					<link
 						className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
 						href="/inbox"
 						rel="noopener noreferrer"
 					>
 					Login
-					</a>
+					</link>
 
 					<p className="mt-8 mb-8">
-						Don't have an account?{" "}
+						Do not have an account?{" "}
 						<Link href="/signup" className="text-blue-500 hover:underline">Sign Up</Link>
 					</p>
 				</div>
