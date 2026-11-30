@@ -54,19 +54,18 @@ export default function LoginPage() {
 						</div>
 					</div>
 					
-					<a
+					<Link
 						className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
 						href="/inbox"
 						rel="noopener noreferrer"
 					>
 					Login
-					</a>
+					</Link>
 					<br/>
 					<button className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]" 
 						type="button" onClick={handleGoogleSignIn}>
 						Sign in with Google
 					</button>
-
 
 					<p className="mt-8 mb-8">
 						Do not have an account?{" "}
