@@ -1,11 +1,24 @@
 "use client";
 
+import { createClient } from "@/lib/supabase/client";
+
 import Link from "next/link";
 
 import { useState } from "react";
 
 export default function LoginPage() {
 	const [showPassword, setShowPassword] = useState(false);
+
+	async function handleGoogleSignIn() {
+		const supabase = createClient();
+		const { error } = await supabase.auth.signInWithOAuth({
+			provider: "google",
+			options: {
+				redirectTo: window.location.origin + "/auth/callback",
+			},
+		});
+		if (error) console.error(error);
+	}
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -48,6 +61,15 @@ export default function LoginPage() {
 					>
 					Login
 					</a>
+					<br/>
+					<a 
+						className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
+						href="/signup"
+						rel="noopener noreferrer"
+					>
+					Sign in with Google
+					</a>
+
 
 					<p className="mt-8 mb-8">
 						Do not have an account?{" "}
