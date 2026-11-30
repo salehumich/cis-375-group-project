@@ -1,23 +1,22 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
 	return (
 		<div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-			<header className="flex w-full p-8">
+			<header className="flex w-full p-4 items-center justify-between bg-blue-950">
 				<p>Support</p>
 
-				<div className="flex w-full justify-end gap-8">
+				<div className="flex gap-4">
 					<a
-						className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
+						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
 						href="/login"
-						rel="noopener noreferrer"
 					>
 						Login
 					</a>
 					<a
-						className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
+						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
 						href="/signup"
-						rel="noopener noreferrer"
 					>
 						Sign Up
 					</a>
@@ -42,13 +41,13 @@ export default function Home() {
 					</p>
 				</div>
 				<div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-					<a
+					<Link
 					className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
 					href="/inbox"
 					rel="noopener noreferrer"
 					>
 					Inbox
-					</a>
+					</Link>
 				</div>
 			</main>
 		</div>
