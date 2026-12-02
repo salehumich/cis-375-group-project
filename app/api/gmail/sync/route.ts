@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { syncEmails } from "@/lib/gmail";
+import { syncEmails, incrementalSync, updateLastSync } from "@/lib/gmail";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
     const supabase = await createClient();
 
     const {
@@ -18,15 +18,42 @@ export async function POST() {
     }
 
     try {
-        const results = await syncEmails(user.id);
+        const mode = request.nextUrl.searchParams.get("mode");
+
+        const syncTime = new Date().toISOString();
+
+        let results;
+
+        if (mode === "incremental") {
+            results = await incrementalSync(user.id);
+        } else {
+            results = await syncEmails(user.id);
+
+            if (results.failed === 0) {
+                await updateLastSync(user.id, syncTime);
+            }
+        }
 
         return NextResponse.json({
             message: "Synchronization finished",
             ...results
         });
     } catch (error) {
+        if (
+            error instanceof Error &&
+            error.message.includes("Please reconnect Gmail")
+        ) {
+            return NextResponse.json(
+                {
+                    error: error.message,
+                    reconnectRequired: true
+                },
+                { status: 401 }
+            );
+        }
+
         return NextResponse.json(
-            { error: "Gmail synchronization failed" },
+            { error: "Failed to sync emails" },
             { status: 500 }
         );
     }
