@@ -8,18 +8,18 @@ export default function Home() {
 				<p>Support</p>
 
 				<div className="flex gap-4">
-					<a
+					<Link
 						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
 						href="/login"
 					>
 						Login
-					</a>
-					<a
+					</Link>
+					<Link
 						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
 						href="/signup"
 					>
 						Sign Up
-					</a>
+					</Link>
 				</div>
 			</header>
 

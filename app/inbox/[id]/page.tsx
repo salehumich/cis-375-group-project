@@ -26,8 +26,11 @@ function EmailDetail() {
 	return (
 		<div className="flex flex-col min-h-screen bg-blue-900">
 			<header className="flex justify-between bg-blue-950 p-4">
-				<Link href="/inbox">Inbox</Link>
-				<p>Account</p>
+				<Link href="/">Support</Link>
+				<div className="flex gap-8">
+					<Link href="/settings">Settings</Link>
+					<p>Account</p>
+				</div>
 			</header>
 
 			<main className="flex flex-col gap-4 p-4">

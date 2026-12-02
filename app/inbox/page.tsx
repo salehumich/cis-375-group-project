@@ -39,8 +39,11 @@ export default function LoginPage() {
 	return (
 		<div className="flex flex-col min-h-screen bg-blue-900">
 			<header className="flex justify-between bg-blue-950 p-4">
-				<Link href="/inbox">Inbox</Link>
-				<p>Account</p>
+				<Link href="/">Support</Link>
+				<div className="flex gap-8">
+					<Link href="/settings">Settings</Link>
+					<p>Account</p>
+				</div>
 			</header>
 
 			<main className="flex flex-col gap-4 p-4">
@@ -80,6 +83,9 @@ export default function LoginPage() {
 					</select>
 				</h1>
 				<div className="flex flex-col flex-1 gap-3 p-3 rounded-xl bg-blue-500">
+					{sortedEmails.length === 0 && (
+						<p>No emails found.</p>
+					)}
 					{paginatedEmails.map((email) => (
 						<Link
 							href={`/inbox/${email.id}`}
@@ -96,25 +102,27 @@ export default function LoginPage() {
 						</Link>
 					))}
 				</div>
-				<div className="flex justify-between items-center">
-					<button
-						disabled={currentPage === 1}
-						onClick={() => setCurrentPage(currentPage - 1)}
-						className="cursor-pointer bg-blue-300 text-black rounded-full px-4 py-2"
-					>
-						Previous
-					</button>
+				{totalPages > 1 && (
+					<div className="flex justify-between items-center">
+						<button
+							disabled={currentPage === 1}
+							onClick={() => setCurrentPage(currentPage - 1)}
+							className="cursor-pointer bg-blue-300 text-black rounded-full px-4 py-2 disabled:bg-gray-400 disabled:text-gray-600 disabled:cursor-not-allowed"
+						>
+							Previous
+						</button>
 
-					<p>Page {currentPage} of {totalPages}</p>
+						<p>Page {currentPage} of {totalPages}</p>
 
-					<button
-						disabled={currentPage >= totalPages}
-						onClick={() => setCurrentPage(currentPage + 1)}
-						className="cursor-pointer bg-blue-300 text-black rounded-full px-4 py-2"
-					>
-						Next
-					</button>
-				</div>
+						<button
+							disabled={currentPage >= totalPages}
+							onClick={() => setCurrentPage(currentPage + 1)}
+							className="cursor-pointer bg-blue-300 text-black rounded-full px-4 py-2 disabled:bg-gray-400 disabled:text-gray-600 disabled:cursor-not-allowed"
+						>
+							Next
+						</button>
+					</div>
+				)}
 			</main>
 		</div>
 	)
