@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { syncEmails, incrementalSync, updateLastSync } from "@/lib/gmail";
+import { triagePendingEmails } from "@/lib/ai/triagePendingEmails";
 
 export async function POST(request: NextRequest) {
     const supabase = await createClient();
@@ -34,9 +35,18 @@ export async function POST(request: NextRequest) {
             }
         }
 
+        let triagedCount = 0;
+        try {
+            const triage = await triagePendingEmails(user.id);
+            triagedCount = triage.triagedCount;
+        } catch (triageError) {
+            console.error("Triage after sync failed:", triageError);
+        }
+
         return NextResponse.json({
             message: "Synchronization finished",
-            ...results
+            ...results,
+            triagedCount
         });
     } catch (error) {
         if (

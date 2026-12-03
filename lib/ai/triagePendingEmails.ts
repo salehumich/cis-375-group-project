@@ -2,6 +2,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { triageEmail } from "./triageEmail";
+import { findBestFaq } from "./matchFaq";
 import type { TriageResult } from "./triageSchema";
 
 const CATEGORY_IDS: Record<TriageResult["category"], number> = {
@@ -21,10 +22,35 @@ export async function triagePendingEmails(userId: string) {
     .is("summary", null);
 
   if (error) throw error;
+
+    const { data: faqs, error: faqError } = await supabase
+    .from("faq_entries")
+    .select("question, answer, keywords")
+    .eq("user_id", userId);
+
+  if (faqError) throw faqError;
+
   let triagedCount = 0;
 
   for (const email of emails) {
     const result = await triageEmail(email.subject ?? "", email.body ?? "");
+
+        const faq = findBestFaq(`${email.subject ?? ""} ${email.body ?? ""}`, faqs);
+
+    if (faq) {
+      const { error: draftError } = await supabase
+        .from("drafts")
+        .upsert(
+          {
+            email_id: email.id,
+            user_id: userId,
+            body: `Hi,\n\nThanks for reaching out! ${faq.answer}\n\nBest regards`,
+          },
+          { onConflict: "email_id" }
+        );
+
+      if (draftError) throw draftError;
+    }
 
     const { error: updateError } = await supabase
       .from("emails")
