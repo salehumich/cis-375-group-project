@@ -5,11 +5,12 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { triageResultSchema, type TriageResult} from "./triageSchema";
 import { TRIAGE_INSTRUCTIONS } from "./triagePrompt";
 
-const openai = new OpenAI();
+
 const TRIAGE_MODEL = "gpt-5.5";
 const MAX_BODY_CHARACTERS = 4000;
 
 export async function triageEmail(subject: string, body: string): Promise<TriageResult> {
+    const openai = new OpenAI();
     const response = await openai.responses.parse({
         model: TRIAGE_MODEL,
         instructions: TRIAGE_INSTRUCTIONS,
