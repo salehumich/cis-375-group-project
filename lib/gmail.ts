@@ -404,6 +404,19 @@ export async function searchEmails(
     return data;
 }
 
+type GmailError = {
+    response?: {
+        status?: number;
+        data?: {
+            error?: string | {
+                errors?: {
+                    reason?: string;
+                }[];
+            };
+        };
+    };
+};
+
 export async function withRetry<T>(
     operation: () => Promise<T>
 ): Promise<T> {
@@ -412,9 +425,10 @@ export async function withRetry<T>(
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
             return await operation();
-        } catch (error: any) {
-            const status = error.response?.status;
-            const tokenError = error.response?.data?.error;
+        } catch (error: unknown) {
+            const gmailError  = error as GmailError;
+            const status = gmailError.response?.status;
+            const tokenError = gmailError.response?.data?.error;
 
             if (tokenError === "invalid_grant" || status === 401) {
                 throw new Error(
@@ -422,8 +436,11 @@ export async function withRetry<T>(
                 );
             }
 
-            const reason =
-                error.response?.data?.error?.errors?.[0]?.reason;
+            let reason: string | undefined;
+
+            if (typeof tokenError === "object" && tokenError !== null) {
+                reason = tokenError.errors?.[0]?.reason;
+            }
 
             const retryable =
                 status === 429 ||
@@ -431,7 +448,7 @@ export async function withRetry<T>(
                     reason === "rateLimitExceeded" ||
                     reason === "userRateLimitExceeded"
                 )) ||
-                (status >= 500 && status <= 599);
+                ((status !== undefined && status >= 500 && status <= 599));
 
             if (!retryable || attempt === maxAttempts - 1) {
                 throw error;
