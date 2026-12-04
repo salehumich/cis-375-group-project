@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
     const { data } = await supabase.auth.getClaims();
     const user = data?.claims
 
-    const publicPaths = ["/", "/login", "/signup", "/auth/callback"]
+    const publicPaths = ["/", "/auth/callback"]
     const pathname = request.nextUrl.pathname;
     const isPublic = publicPaths.includes(pathname) || pathname.startsWith("/api/");
 
