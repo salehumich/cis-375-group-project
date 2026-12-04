@@ -96,10 +96,9 @@ export async function GET(request: NextRequest) {
         );
     }
 
-    const response = NextResponse.json({
-        message: "Gmail connected successfully",
-        gmailAddress: gmailAddress
-    });
+    const response = NextResponse.redirect(
+        new URL("/inbox", request.url)
+    );
 
     response.cookies.delete("gmail_oauth_state");
 
