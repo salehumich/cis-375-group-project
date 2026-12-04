@@ -15,11 +15,16 @@ const CATEGORY_IDS: Record<TriageResult["category"], number> = {
 export async function triagePendingEmails(userId: string) {
     const supabase = createAdminClient();
 
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
     const { data: emails, error } = await supabase
         .from("emails")
         .select("id, subject, body")
         .eq("user_id", userId)
-        .is("summary", null);
+        .is("summary", null)
+        .gte("received_at", sevenDaysAgo)
+        .order("received_at", { ascending: false })
+        .limit(25);
 
     if (error) throw error;
 
