@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
             messageId: result.id
         });
 
-    } catch (error) {
+    } catch {
         return NextResponse.json(
             { error: "Failed to send email" },
             { status: 500 }

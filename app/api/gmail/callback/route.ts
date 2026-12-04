@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
 
     return response;
 
-    } catch (error) {
+    } catch {
         return NextResponse.json(
             { error: "Failed to exchange authorization code" },
             { status: 500 }

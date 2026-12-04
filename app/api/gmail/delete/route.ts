@@ -33,7 +33,7 @@ export async function DELETE(request: NextRequest) {
             message: "Email moved to trash successfully"
         });
 
-    } catch (error) {
+    } catch {
         return NextResponse.json(
             { error: "Failed to complete email deletion" },
             { status: 500 }

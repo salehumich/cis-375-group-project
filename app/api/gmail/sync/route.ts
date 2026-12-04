@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { syncEmails, incrementalSync, updateLastSync } from "@/lib/gmail";
+import { incrementalSync } from "@/lib/gmail";
 import { triagePendingEmails } from "@/lib/ai/triagePendingEmails";
+const syncingUsers = new Set<string>();
 
-export async function POST(request: NextRequest) {
+export async function POST() {
     const supabase = await createClient();
 
     const {
@@ -18,29 +19,30 @@ export async function POST(request: NextRequest) {
         );
     }
 
+    if (syncingUsers.has(user.id)) {
+        return NextResponse.json(
+            { message: "Synchronization already running" },
+            { status: 202 }
+        );
+    }
+
+    syncingUsers.add(user.id);
+
     try {
-        const mode = request.nextUrl.searchParams.get("mode");
-
-        const syncTime = new Date().toISOString();
-
-        let results;
-
-        if (mode === "incremental") {
-            results = await incrementalSync(user.id);
-        } else {
-            results = await syncEmails(user.id);
-
-            if (results.failed === 0) {
-                await updateLastSync(user.id, syncTime);
-            }
-        }
+        const results = await incrementalSync(user.id);
 
         let triagedCount = 0;
-        try {
-            const triage = await triagePendingEmails(user.id);
-            triagedCount = triage.triagedCount;
-        } catch (triageError) {
-            console.error("Triage after sync failed:", triageError);
+
+        if (results.completed) {
+            try {
+                const triage = await triagePendingEmails(user.id);
+                triagedCount = triage.triagedCount;
+            } catch (triageError) {
+                console.error(
+                    "Triage after sync failed:",
+                    triageError instanceof Error ? triageError.message : "Unknown error"
+                );
+            }
         }
 
         return NextResponse.json({
@@ -49,6 +51,12 @@ export async function POST(request: NextRequest) {
             triagedCount
         });
     } catch (error) {
+
+        console.error(
+            "Gmail sync error:",
+            error instanceof Error ? error.message : "Unknown error"
+        );
+
         if (
             error instanceof Error &&
             error.message.includes("Please reconnect Gmail")
@@ -62,9 +70,26 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        if (
+            error instanceof Error &&
+            error.message.includes("Quota exceeded")
+        ) {
+            return NextResponse.json(
+                { error: "Gmail quota exceeded. Try again later." },
+                {
+                    status: 429,
+                    headers: {
+                        "Retry-After": "120"
+                    }
+                }
+            );
+        }
+
         return NextResponse.json(
             { error: "Failed to sync emails" },
             { status: 500 }
         );
+    } finally {
+        syncingUsers.delete(user.id);
     }
 }

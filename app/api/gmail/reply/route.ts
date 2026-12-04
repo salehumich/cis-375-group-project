@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
             threadId: result.threadId
         });
 
-    } catch (error) {
+    } catch {
         return NextResponse.json(
             { error: "Failed to send reply" },
             { status: 500 }
