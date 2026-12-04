@@ -10,7 +10,7 @@ const TRIAGE_MODEL = "gpt-5.5";
 const MAX_BODY_CHARACTERS = 4000;
 
 export async function triageEmail(subject: string, body: string): Promise<TriageResult> {
-    const openai = new OpenAI();
+    const openai = new OpenAI({ timeout: 8 * 1000, maxRetries: 2 });
     const response = await openai.responses.parse({
         model: TRIAGE_MODEL,
         instructions: TRIAGE_INSTRUCTIONS,
