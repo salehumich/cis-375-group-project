@@ -4,55 +4,62 @@ import Link from "next/link";
 
 import { useState } from "react";
 
+import { useLanguage } from "@/components/LanguageProvider";
+import { translations } from "@/lib/translations";
+
 export default function LoginPage() {
+
+	const { language } = useLanguage();
+	const t = translations[language];
+
 	const [showPassword, setShowPassword] = useState(false);
 
     return (
         <div className="flex flex-col min-h-screen">
 			<main className="flex flex-1 flex-col p-8">
-				<p><Link href="/">{"<"} Back to home page</Link></p>
+				<p><Link href="/">{"<"} {t.backToHome}</Link></p>
 				
 				<div className="flex flex-1 flex-col items-center justify-center">
-					<h1 className="text-3xl font-semibold mb-8">Sign Up</h1>
+					<h1 className="text-3xl font-semibold mb-8">{t.signUp}</h1>
 					
 					<div className="flex flex-col">
-						<label htmlFor="email">Email</label>
+						<label htmlFor="email">{t.email}</label>
 						<input
 						id="email"
 						type="email"
-						placeholder="Enter your email"
+						placeholder={t.enterEmail}
 						className="mb-4"
 						/>
 
 						<div>
-							<label htmlFor="password">Password<br /></label>
+							<label htmlFor="password">{t.password}<br /></label>
 							<input
 							id="password"
 							type={showPassword ? "text" : "password"}
-							placeholder="Enter your password"
+							placeholder={t.enterPassword}
 							className="mb-8"
 							/>
 							<button
 								type="button"
 								onClick={() => setShowPassword(previous => !previous)}
 							>
-								{showPassword ? "Hide Password" : "Show Password"}
+								{showPassword ? t.hidePassword : t.showPassword}
 							</button>
 						</div>
 
 						<div>
-							<label htmlFor="confirmPassword">Confirm Password<br /></label>
+							<label htmlFor="confirmPassword">{t.confirmPassword}<br /></label>
 							<input
 							id="confirmPassword"
 							type={showPassword ? "text" : "password"}
-							placeholder="Confirm your password"
+							placeholder={t.enterConfirmPassword}
 							className="mb-8"
 							/>
 							<button
 								type="button"
 								onClick={() => setShowPassword(previous => !previous)}
 							>
-								{showPassword ? "Hide Password" : "Show Password"}
+								{showPassword ? t.hidePassword : t.showPassword}
 							</button>
 						</div>
 					</div>
@@ -62,12 +69,12 @@ export default function LoginPage() {
 						href="/inbox"
 						rel="noopener noreferrer"
 					>
-					Sign Up
+					{t.signUp}
 					</Link>
 
 					<p className="mt-8 mb-8">
-						Already have an account?{" "}
-						<Link href="/login" className="text-blue-500 hover:underline">Login</Link>
+						{t.alreadyHaveAccount}{" "}
+						<Link href="/login" className="text-blue-500 hover:underline">{t.login}</Link>
 					</p>
 				</div>
 			</main>

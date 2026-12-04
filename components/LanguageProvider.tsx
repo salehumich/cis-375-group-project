@@ -4,6 +4,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -45,6 +46,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     getLanguage,
     () => "en"
   );
+  useEffect(() => {
+	document.documentElement.lang = language;
+  }, [language]);
 
   function setLanguage(newLanguage: Language) {
     localStorage.setItem("language", newLanguage);

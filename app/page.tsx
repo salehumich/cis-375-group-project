@@ -1,7 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 
+import { useLanguage } from "@/components/LanguageProvider";
+import { translations } from "@/lib/translations";
+
 export default function Home() {
+
+	const { language } = useLanguage();
+	const t = translations[language];
+
 	return (
 		<div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
 			<header className="flex w-full p-4 items-center justify-between bg-blue-950">
@@ -12,13 +21,13 @@ export default function Home() {
 						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
 						href="/login"
 					>
-						Login
+						{t.login}
 					</Link>
 					<Link
 						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
 						href="/signup"
 					>
-						Sign Up
+						{t.signUp}
 					</Link>
 				</div>
 			</header>
@@ -34,10 +43,10 @@ export default function Home() {
 				/>
 				<div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
 					<h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-					AI Support Ticket Triage
+					{t.homeTitle}
 					</h1>
 					<p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-					Manage customer support emails, identify urgent tickets, and generate AI-assisted replies.
+					{t.homeDescription}
 					</p>
 				</div>
 				<div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
@@ -46,7 +55,7 @@ export default function Home() {
 					href="/inbox"
 					rel="noopener noreferrer"
 					>
-					Inbox
+					{t.inbox}
 					</Link>
 				</div>
 			</main>
