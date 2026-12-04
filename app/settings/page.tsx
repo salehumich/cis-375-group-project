@@ -26,12 +26,12 @@ export default function SettingsPage() {
 			return;
 		}
 
-		router.replace("/login");
+		router.replace("/");
 		router.refresh();
 	}
 
 	return (
-		<div className="flex flex-col min-h-screen bg-background text-foreground">
+		<div className="flex flex-col min-h-screen bg-background text-foreground gap-2">
 			<header className="flex justify-between bg-blue-950 text-white p-4">
 				<Link href="/">{t.support}</Link>
 				<div className="flex gap-8">
@@ -42,7 +42,12 @@ export default function SettingsPage() {
 
 			<main className="flex flex-col gap-6 p-4">
 				<h1>
-					<p><Link href="/inbox">{"<"} {t.backToInbox}</Link></p>
+					<Link
+						href="/inbox"
+						className="cursor-pointer bg-accent text-white hover:bg-accent-hover transition-colors rounded-full px-4 py-2"
+					>
+						{"<"} {t.backToInbox}
+					</Link>
 				</h1>
 				<h2 className="flex justify-center font-bold text-xl mb-4">
 					{t.title}
@@ -52,7 +57,7 @@ export default function SettingsPage() {
 					
 					<button
 						onClick={handleSignOut}
-						className="px-4 py-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+						className="cursor-pointer bg-accent text-white hover:bg-accent-hover transition-colors rounded-full px-4 py-2"
 					>
 						{t.signOut}
 					</button>

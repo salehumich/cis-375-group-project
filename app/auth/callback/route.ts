@@ -7,7 +7,7 @@ export async function GET(request: Request) {
     const code = searchParams.get("code");
 
     if (!code) {
-        return NextResponse.redirect(origin + "/login");
+        return NextResponse.redirect(origin + "/");
     }
 
     const supabase = await createClient();
@@ -15,13 +15,13 @@ export async function GET(request: Request) {
 
     if (error) {
         console.error(error.message);
-        return NextResponse.redirect(origin + "/login");
+        return NextResponse.redirect(origin + "/");
     }
 
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
-        return NextResponse.redirect(origin + "/login");
+        return NextResponse.redirect(origin + "/");
     }
 
     const admin = createAdminClient();

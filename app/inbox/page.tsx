@@ -162,7 +162,27 @@ function InboxPage() {
     });
 
     const [currentPage, setCurrentPage] = useState(1);
-    const emailsPerPage = 2;
+    const [emailsPerPage, setEmailsPerPage] = useState(10);
+
+	useEffect(() => {
+		function calculateEmailsPerPage() {
+			const availableHeight = window.innerHeight - 220;
+			const emailHeight = 52;
+
+			setEmailsPerPage(
+				Math.max(1, Math.floor(availableHeight / emailHeight))
+			);
+		}
+
+		calculateEmailsPerPage();
+
+		window.addEventListener("resize", calculateEmailsPerPage);
+
+		return () => {
+			window.removeEventListener("resize", calculateEmailsPerPage);
+		};
+	}, []);
+	
     const totalPages = Math.ceil(sortedEmails.length / emailsPerPage);
     const activePage = Math.min(currentPage, Math.max(1, totalPages));
     const startIndex = (activePage - 1) * emailsPerPage;
