@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { triageEmail } from "./triageEmail";
 import { findBestFaq } from "./matchFaq";
 import type { TriageResult } from "./triageSchema";
+import { tryUseAiRequest } from "./rateLimit";
 
 const CATEGORY_IDS: Record<TriageResult["category"], number> = {
     product_issue: 1,
@@ -15,11 +16,16 @@ const CATEGORY_IDS: Record<TriageResult["category"], number> = {
 export async function triagePendingEmails(userId: string) {
     const supabase = createAdminClient();
 
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
     const { data: emails, error } = await supabase
         .from("emails")
         .select("id, subject, body")
         .eq("user_id", userId)
-        .is("summary", null);
+        .is("summary", null)
+        .gte("received_at", sevenDaysAgo)
+        .order("received_at", { ascending: false })
+        .limit(25);
 
     if (error) throw error;
 
@@ -34,6 +40,12 @@ export async function triagePendingEmails(userId: string) {
     let failedCount = 0;
 
     for (const email of emails) {
+        const allowed = await tryUseAiRequest(userId);
+        if (!allowed) {
+            console.warn("AI limit of 200 requests per hour reached; remaining emails wait for the next hour");
+            break;
+        }
+
         try {
             const result = await triageEmail(email.subject ?? "", email.body ?? "");
 

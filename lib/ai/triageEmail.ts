@@ -6,7 +6,7 @@ import { triageResultSchema, type TriageResult} from "./triageSchema";
 import { TRIAGE_INSTRUCTIONS } from "./triagePrompt";
 
 
-const TRIAGE_MODEL = "gpt-5.5";
+const TRIAGE_MODEL = "gpt-5.4-mini";
 const MAX_BODY_CHARACTERS = 4000;
 
 export async function triageEmail(subject: string, body: string): Promise<TriageResult> {
