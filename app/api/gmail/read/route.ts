@@ -37,7 +37,7 @@ export async function PATCH(request: NextRequest) {
             isRead: isRead
         });
 
-    } catch (error) {
+    } catch {
         return NextResponse.json(
             { error: "Failed to update email status" },
             { status: 500 }

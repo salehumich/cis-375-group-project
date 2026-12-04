@@ -141,12 +141,52 @@ export async function syncEmails(
     query?: string
 ) {
     const gmail = await getGmailClient(userId);
-    const messageIds = await getMessageIds(gmail, query);
+    let messageIds = await getMessageIds(gmail, query);
+
+    if (!query) {
+        const admin = createAdminClient();
+        const existingIds = new Set<string>();
+        const pageSize = 500;
+
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await admin
+                .from("emails")
+                .select("gmail_message_id")
+                .eq("user_id", userId)
+                .order("gmail_message_id")
+                .range(offset, offset + pageSize - 1);
+
+            if (error) {
+                throw new Error("Failed to retrieve existing emails");
+            }
+
+            for (const email of data) {
+                existingIds.add(email.gmail_message_id);
+            }
+
+            if (data.length < pageSize) {
+                break;
+            }
+        }
+
+        messageIds = messageIds.filter(
+            id => !existingIds.has(id)
+        );
+
+        console.log("Remaining emails to synchronize:", messageIds.length);
+    }
 
     let synced = 0;
     let failed = 0;
 
-    const batchSize = 10;
+    const maxEmailsPerSync = 50;
+    const remaining = messageIds.length;
+
+    if (!query) {
+        messageIds = messageIds.slice(0, maxEmailsPerSync);
+    }
+
+    const batchSize = 5;
 
     for (let i = 0; i < messageIds.length; i += batchSize) {
         const batch = messageIds.slice(i, i + batchSize);
@@ -162,42 +202,70 @@ export async function syncEmails(
                 } catch (error) {
                     if (
                         error instanceof Error &&
-                        error.message.includes("Please reconnect Gmail")
+                        (
+                            error.message.includes("Please reconnect Gmail") ||
+                            error.message.includes("Quota exceeded")
+                        )
                     ) {
                         throw error;
                     }
+
+                    console.error(
+                        "Failed to synchronize email:",
+                        messageId,
+                        error instanceof Error ? error.message : "Unknown error"
+                    );
 
                     failed++;
                 }
             })
         );
+        await new Promise(resolve =>
+            setTimeout(resolve, 3000)
+        );
     }
 
-    return {
+    console.log("Synchronization results:", {
         total: messageIds.length,
+        synced,
+        failed
+    });
+
+    return {
+        total: remaining,
         synced: synced,
-        failed: failed
+        failed: failed,
+        remaining: remaining - synced,
+        completed: failed === 0 && synced === remaining
     };
 }
 
 export async function incrementalSync(userId: string) {
     const lastSync = await getLastSync(userId);
-    const syncTime = new Date().toISOString();
 
+    let syncTime = new Date().toISOString();
     let query: string | undefined;
 
     if (lastSync) {
-        const timestamp = Math.floor(
-            new Date(lastSync).getTime() / 1000
-        ) - 60;
+        const timestamp =
+            Math.floor(new Date(lastSync).getTime() / 1000) - 60;
 
         query = `after:${timestamp}`;
+    } else {
+        const existingStart = await getSyncStart(userId);
+
+        if (existingStart) {
+            syncTime = existingStart;
+        } else {
+            await updateSyncStart(userId, syncTime);
+        }
     }
 
     const result = await syncEmails(userId, query);
 
-    if (result.failed === 0) {
+    if (result.completed) {
         await updateLastSync(userId, syncTime);
+        await updateSyncStart(userId, null);
     }
 
     return result;
@@ -472,13 +540,50 @@ export async function getLastSync(userId: string) {
         .from("gmail_connections")
         .select("last_synced_at")
         .eq("user_id", userId)
-        .single();
+        .maybeSingle();
 
     if (error) {
+        console.error("Supabase error:", error.message);
         throw new Error("Failed to retrieve last sync time");
     }
 
+    if (!data) {
+        throw new Error("Please reconnect Gmail");
+    }
+
     return data.last_synced_at;
+}
+
+export async function getSyncStart(userId: string) {
+    const admin = createAdminClient();
+
+    const { data, error } = await admin
+        .from("gmail_connections")
+        .select("sync_started_at")
+        .eq("user_id", userId)
+        .single();
+
+    if (error) {
+        throw new Error("Failed to retrieve sync start time");
+    }
+
+    return data.sync_started_at;
+}
+
+export async function updateSyncStart(
+    userId: string,
+    syncTime: string | null
+) {
+    const admin = createAdminClient();
+
+    const { error } = await admin
+        .from("gmail_connections")
+        .update({ sync_started_at: syncTime })
+        .eq("user_id", userId);
+
+    if (error) {
+        throw new Error("Failed to update sync start time");
+    }
 }
 
 export async function updateLastSync(

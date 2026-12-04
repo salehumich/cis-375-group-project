@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
             emails: emails
         });
 
-    } catch (error) {
+    } catch {
         return NextResponse.json(
             { error: "Failed to search emails" },
             { status: 500 }
