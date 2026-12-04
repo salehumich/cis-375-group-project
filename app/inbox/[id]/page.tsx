@@ -362,12 +362,42 @@ function EmailDetail() {
                     </div>
                 )}
 
-                <div className="flex flex-col gap-4 bg-surface border border-border rounded-xl p-2">
-                    <p>{t.sender}: {email.sender_email}</p>
-                    <p>{t.subject}: {email.subject}</p>
-                    <p>{t.summary}: {email.summary}</p>
-                    <p className="whitespace-pre-wrap">{t.body}: {email.body}</p>
-                </div>
+                
+				<div className="flex flex-col gap-4 bg-surface border border-border rounded-xl p-6 min-w-0">
+
+					<h1 className="text-2xl font-semibold wrap-anywhere">
+						{email.subject}
+					</h1>
+
+					<div className="flex flex-col gap-1">
+						<p className="font-semibold wrap-anywhere">
+							{email.sender_email}
+						</p>
+
+						<p className="text-sm opacity-70">
+							{new Date(email.received_at).toLocaleString(language)}
+						</p>
+					</div>
+
+					{email.summary && (
+						<div className="bg-background border border-border rounded-xl p-4">
+							<h2 className="font-semibold mb-2">
+								{t.summary}
+							</h2>
+
+							<p className="whitespace-pre-wrap wrap-anywhere">
+								{email.summary}
+							</p>
+						</div>
+					)}
+
+					<hr className="border-border" />
+
+					<div className="whitespace-pre-wrap wrap-anywhere leading-relaxed min-w-0">
+						{email.body}
+					</div>
+
+				</div>
 
                 <div className="flex self-start gap-4">
                     <button
