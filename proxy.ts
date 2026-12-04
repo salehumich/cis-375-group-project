@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
     const isPublic = publicPaths.includes(pathname) || pathname.startsWith("/api/");
 
     if (!user && !isPublic) {
-        return NextResponse.redirect(new URL("/login", request.url));
+        return NextResponse.redirect(new URL("/", request.url));
     }
 
     return supabaseResponse;
