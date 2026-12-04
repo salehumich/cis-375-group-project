@@ -1,22 +1,52 @@
+
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface: #f4f4f5;
+  --border: #d4d4d8;
+
+  --accent: #365980;
+  --accent-hover: #294766;
+
+  --email-read: #ffffff;
+  --email-unread: #e8eef5;
+  --email-hover: #dce5ef;
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #ededed;
+  --surface: #27272a;
+  --border: #3f3f46;
+
+  --email-read: #18181b;
+  --email-unread: #263545;
+  --email-hover: #34465a;
+
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+
+  --color-email-read: var(--email-read);
+  --color-email-unread: var(--email-unread);
+  --color-email-hover: var(--email-hover);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -24,4 +54,3 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-
