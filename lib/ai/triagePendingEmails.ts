@@ -6,64 +6,69 @@ import { findBestFaq } from "./matchFaq";
 import type { TriageResult } from "./triageSchema";
 
 const CATEGORY_IDS: Record<TriageResult["category"], number> = {
-  product_issue: 1,
-  billing: 2,
-  feature_request: 3,
-  other: 4,
+    product_issue: 1,
+    billing: 2,
+    feature_request: 3,
+    other: 4,
 };
 
 export async function triagePendingEmails(userId: string) {
-  const supabase = createAdminClient();
+    const supabase = createAdminClient();
 
-  const { data: emails, error } = await supabase
-    .from("emails")
-    .select("id, subject, body")
-    .eq("user_id", userId)
-    .is("summary", null);
+    const { data: emails, error } = await supabase
+        .from("emails")
+        .select("id, subject, body")
+        .eq("user_id", userId)
+        .is("summary", null);
 
-  if (error) throw error;
+    if (error) throw error;
 
     const { data: faqs, error: faqError } = await supabase
-    .from("faq_entries")
-    .select("question, answer, keywords")
-    .eq("user_id", userId);
+        .from("faq_entries")
+        .select("question, answer, keywords")
+        .eq("user_id", userId);
 
-  if (faqError) throw faqError;
+    if (faqError) throw faqError;
 
-  let triagedCount = 0;
+    let triagedCount = 0;
+    let failedCount = 0;
 
-  for (const email of emails) {
-    const result = await triageEmail(email.subject ?? "", email.body ?? "");
+    for (const email of emails) {
+        try {
+            const result = await triageEmail(email.subject ?? "", email.body ?? "");
 
-        const faq = findBestFaq(`${email.subject ?? ""} ${email.body ?? ""}`, faqs);
+            const faq = findBestFaq(`${email.subject ?? ""} ${email.body ?? ""}`, faqs);
 
-    if (faq) {
-      const { error: draftError } = await supabase
-        .from("drafts")
-        .upsert(
-          {
-            email_id: email.id,
-            user_id: userId,
-            body: `Hi,\n\nThanks for reaching out! ${faq.answer}\n\nBest regards`,
-          },
-          { onConflict: "email_id" }
-        );
+            if (faq) {
+                const { error: draftError } = await supabase
+                    .from("drafts")
+                    .upsert(
+                        {
+                            email_id: email.id,
+                            user_id: userId,
+                            body: `Hi,\n\nThanks for reaching out! ${faq.answer}\n\nBest regards`,
+                        },
+                        { onConflict: "email_id" }
+                    );
 
-      if (draftError) throw draftError;
+                if (draftError) throw draftError;
+            }
+
+            const { error: updateError } = await supabase
+                .from("emails")
+                .update({
+                    category_id: CATEGORY_IDS[result.category],
+                    is_urgent: result.urgent,
+                    summary: result.summary,
+                })
+                .eq("id", email.id);
+
+            if (updateError) throw updateError;
+            triagedCount++;
+        } catch (emailError) {
+            console.error(`Triage failed for email ${email.id}:`, emailError);
+            failedCount++;
+        }
     }
-
-    const { error: updateError } = await supabase
-      .from("emails")
-      .update({
-        category_id: CATEGORY_IDS[result.category],
-        is_urgent: result.urgent,
-        summary: result.summary,
-      })
-      .eq("id", email.id);
-
-    if (updateError) throw updateError;
-    triagedCount++;
-  }
-
-  return { triagedCount };
+    return { triagedCount, failedCount };
 }
