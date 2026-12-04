@@ -1,64 +1,51 @@
+
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 
 import { useLanguage } from "@/components/LanguageProvider";
 import { translations } from "@/lib/translations";
 
 export default function Home() {
 
-	const { language } = useLanguage();
-	const t = translations[language];
+    const { language } = useLanguage();
+    const t = translations[language];
 
-	return (
-		<div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-			<header className="flex w-full p-4 items-center justify-between bg-blue-950">
-				<p>Support</p>
+    async function handleGoogleSignIn() {
+        const supabase = createClient();
 
-				<div className="flex gap-4">
-					<Link
-						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
-						href="/login"
-					>
-						{t.login}
-					</Link>
-					<Link
-						className="cursor-pointer text-black bg-blue-300 rounded-full px-4 py-2"
-						href="/signup"
-					>
-						{t.signUp}
-					</Link>
-				</div>
-			</header>
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+                redirectTo: window.location.origin + "/auth/callback",
+            },
+        });
 
-			<main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-				<Image
-					className="dark:invert h-5 w-[100px]"
-					src="/next.svg"
-					alt="Next.js logo"
-					width={100}
-					height={20}
-					priority
-				/>
-				<div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-					<h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-					{t.homeTitle}
-					</h1>
-					<p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-					{t.homeDescription}
-					</p>
-				</div>
-				<div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-					<Link
-					className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-					href="/inbox"
-					rel="noopener noreferrer"
-					>
-					{t.inbox}
-					</Link>
-				</div>
-			</main>
-		</div>
-	);
+        if (error) console.error(error);
+    }
+
+    return (
+        <div className="flex flex-col min-h-screen items-center justify-center bg-surface p-6">
+
+            <main className="flex flex-col items-center justify-center gap-8 w-full max-w-2xl bg-background text-foreground border border-border rounded-3xl p-10 sm:p-16 text-center">
+
+                <h1 className="text-4xl font-semibold">
+                    {t.homeTitle}
+                </h1>
+
+                <p className="max-w-md text-lg leading-8 text-slate-600 dark:text-slate-300">
+                    {t.homeDescription}
+                </p>
+
+                <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
+                    className="cursor-pointer bg-accent text-white hover:bg-accent-hover transition-colors rounded-full px-8 py-3"
+                >
+                    {t.signInWithGoogle}
+                </button>
+
+            </main>
+        </div>
+    );
 }
