@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
@@ -131,6 +132,25 @@ function EmailDetail() {
         };
     }, [params.id]);
 
+    const [accountEmail, setAccountEmail] = useState("");
+
+    useEffect(() => {
+        async function loadAccount() {
+            const supabase = createClient();
+
+            const { data: { user }, error } = await supabase.auth.getUser();
+
+            if (error) {
+                console.error("Failed to load account:", error.message);
+                return;
+            }
+
+            setAccountEmail(user?.email ?? "");
+        }
+
+        void loadAccount();
+    }, []);
+
     async function handleSendReply() {
         const body = (editedReply ?? suggestedReply).trim();
 
@@ -244,7 +264,14 @@ function EmailDetail() {
     }
 
     async function handleForwardEmail() {
-        if (!email || !forwardRecipient.trim() || !forwardBody.trim() || forwarding || sending || deleting) return;
+        if (
+            !email ||
+            !forwardRecipient.trim() ||
+            !forwardBody.trim() ||
+            forwarding ||
+            sending ||
+            deleting
+        ) return;
 
         setForwarding(true);
         setNotification(null);
@@ -308,6 +335,7 @@ function EmailDetail() {
                 <p className="text-red-600 dark:text-red-400">
                     {t.failedToLoadEmails}
                 </p>
+
                 <Link href="/inbox">{t.backToInbox}</Link>
             </div>
         );
@@ -324,11 +352,25 @@ function EmailDetail() {
 
     return (
         <div className="flex flex-col min-h-screen bg-background text-foreground">
-            <header className="flex justify-between bg-blue-950 text-white p-4">
-                <Link href="/">{t.support}</Link>
-                <div className="flex gap-8">
-                    <Link href="/settings">{t.settings}</Link>
-                    <p>{t.account}</p>
+            <header className="flex justify-between items-center bg-blue-950 text-white px-4 py-2">
+                <Link href="/">
+                    <Image
+                        src="/support-logo.png"
+                        alt={t.support}
+                        width={1333}
+                        height={778}
+                        className="h-10 w-auto"
+                    />
+                </Link>
+
+                <div className="flex gap-8 items-center">
+                    <Link
+						href="/settings"
+						className="cursor-pointer bg-accent text-white hover:bg-accent-hover transition-colors rounded-full px-4 py-2"
+					>
+						{t.settings}
+					</Link>
+                    <p>{accountEmail || t.account}</p>
                 </div>
             </header>
 
@@ -345,10 +387,10 @@ function EmailDetail() {
                 {notification && (
                     <div
                         role={notification.type === "error" ? "alert" : "status"}
-                        className={`flex justify-between items-center border rounded-xl p-3 ${
+                        className={`flex justify-between items-center rounded-xl p-3 ${
                             notification.type === "success"
-                                ? "bg-green-100 text-green-800 border-green-300 dark:bg-green-950 dark:text-green-300 dark:border-green-800"
-                                : "bg-red-100 text-red-800 border-red-300 dark:bg-red-950 dark:text-red-300 dark:border-red-800"
+                                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
+                                : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
                         }`}
                     >
                         <p>{t[notification.message]}</p>
@@ -362,42 +404,41 @@ function EmailDetail() {
                     </div>
                 )}
 
-                
-				<div className="flex flex-col gap-4 bg-surface border border-border rounded-xl p-6 min-w-0">
+                <div className="flex flex-col gap-4 bg-surface rounded-xl p-6 min-w-0">
 
-					<h1 className="text-2xl font-semibold wrap-anywhere">
-						{email.subject}
-					</h1>
+                    <h1 className="text-2xl font-semibold wrap-anywhere">
+                        {email.subject}
+                    </h1>
 
-					<div className="flex flex-col gap-1">
-						<p className="font-semibold wrap-anywhere">
-							{email.sender_email}
-						</p>
+                    <div className="flex flex-col gap-1">
+                        <p className="font-semibold wrap-anywhere">
+                            {email.sender_email}
+                        </p>
 
-						<p className="text-sm opacity-70">
-							{new Date(email.received_at).toLocaleString(language)}
-						</p>
-					</div>
+                        <p className="text-sm opacity-70">
+                            {new Date(email.received_at).toLocaleString(language)}
+                        </p>
+                    </div>
 
-					{email.summary && (
-						<div className="bg-background border border-border rounded-xl p-4">
-							<h2 className="font-semibold mb-2">
-								{t.summary}
-							</h2>
+                    {email.summary && (
+                        <div className="bg-background rounded-xl p-4">
+                            <h2 className="font-semibold mb-2">
+                                {t.summary}
+                            </h2>
 
-							<p className="whitespace-pre-wrap wrap-anywhere">
-								{email.summary}
-							</p>
-						</div>
-					)}
+                            <p className="whitespace-pre-wrap wrap-anywhere">
+                                {email.summary}
+                            </p>
+                        </div>
+                    )}
 
-					<hr className="border-border" />
+                    <hr className="border-border" />
 
-					<div className="whitespace-pre-wrap wrap-anywhere leading-relaxed min-w-0">
-						{email.body}
-					</div>
+                    <div className="whitespace-pre-wrap wrap-anywhere leading-relaxed min-w-0">
+                        {email.body}
+                    </div>
 
-				</div>
+                </div>
 
                 <div className="flex self-start gap-4">
                     <button
@@ -453,14 +494,19 @@ function EmailDetail() {
                             value={editedReply ?? suggestedReply}
                             onChange={(e) => setEditedReply(e.target.value)}
                             placeholder={t.writeReply}
-                            className="w-full h-40 bg-surface text-foreground border border-border rounded-lg p-3"
+                            className="w-full h-40 bg-surface text-foreground rounded-lg p-3"
                             disabled={sending}
                         />
 
                         <button
                             className="self-start cursor-pointer text-white bg-accent hover:bg-accent-hover transition-colors rounded-full px-4 py-2 disabled:opacity-50 disabled:cursor-default"
                             onClick={handleSendReply}
-                            disabled={sending || deleting || forwarding || !(editedReply ?? suggestedReply).trim()}
+                            disabled={
+                                sending ||
+                                deleting ||
+                                forwarding ||
+                                !(editedReply ?? suggestedReply).trim()
+                            }
                         >
                             {t.sendReply}
                         </button>
@@ -493,7 +539,7 @@ function EmailDetail() {
                             value={forwardRecipient}
                             onChange={(e) => setForwardRecipient(e.target.value)}
                             placeholder={t.recipients}
-                            className="bg-surface border border-border rounded-lg p-3"
+                            className="bg-surface rounded-lg p-3"
                             required
                             disabled={forwarding}
                         />
@@ -501,13 +547,19 @@ function EmailDetail() {
                         <textarea
                             value={forwardBody}
                             onChange={(e) => setForwardBody(e.target.value)}
-                            className="w-full h-40 bg-surface text-foreground border border-border rounded-lg p-3"
+                            className="w-full h-40 bg-surface text-foreground rounded-lg p-3"
                             disabled={forwarding}
                         />
 
                         <button
                             type="submit"
-                            disabled={forwarding || deleting || sending || !forwardRecipient.trim() || !forwardBody.trim()}
+                            disabled={
+                                forwarding ||
+                                deleting ||
+                                sending ||
+                                !forwardRecipient.trim() ||
+                                !forwardBody.trim()
+                            }
                             className="self-start cursor-pointer text-white bg-accent hover:bg-accent-hover transition-colors rounded-full px-4 py-2 disabled:opacity-50 disabled:cursor-default"
                         >
                             {t.forward}
