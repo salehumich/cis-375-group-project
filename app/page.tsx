@@ -1,8 +1,9 @@
 
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import Image from "next/image";
 
+import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/components/LanguageProvider";
 import { translations } from "@/lib/translations";
 
@@ -29,6 +30,15 @@ export default function Home() {
 
             <main className="flex flex-col items-center justify-center gap-8 w-full max-w-2xl bg-background text-foreground border border-border rounded-3xl p-10 sm:p-16 text-center">
 
+				<Image
+					src="/support-logo.png"
+					alt={t.support}
+					width={1333}
+					height={778}
+					className="w-56 h-auto"
+					priority
+				/>
+				
                 <h1 className="text-4xl font-semibold">
                     {t.homeTitle}
                 </h1>
