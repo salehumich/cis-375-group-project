@@ -90,7 +90,7 @@ export default function SettingsPage() {
     }, []);
 
     return (
-        <div className="flex flex-col min-h-screen bg-background text-foreground gap-2">
+        <div className="flex flex-col min-h-screen bg-background text-foreground">
             <header className="flex justify-between items-center bg-blue-950 text-white px-4 py-2">
                 <Link href="/">
                     <Image
@@ -113,13 +113,13 @@ export default function SettingsPage() {
                 </div>
             </header>
 
-            <main className="flex flex-col gap-6 p-4">
-                <h1>
+            <main className="flex flex-col gap-4 p-4">
+                <h1 className="flex">
                     <Link
                         href="/inbox"
                         className="cursor-pointer bg-accent text-white hover:bg-accent-hover transition-colors rounded-full px-4 py-2"
                     >
-                        {"<"} {t.backToInbox}
+                        {""} {t.backToInbox}
                     </Link>
                 </h1>
 

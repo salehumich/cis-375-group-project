@@ -380,7 +380,7 @@ function EmailDetail() {
                         className="cursor-pointer text-white bg-accent hover:bg-accent-hover transition-colors rounded-full px-4 py-2"
                         href="/inbox"
                     >
-                        {"<"} {t.backToInbox}
+                        {t.backToInbox}
                     </Link>
                 </h1>
 

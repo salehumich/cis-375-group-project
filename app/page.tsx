@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -28,7 +27,7 @@ export default function Home() {
     return (
         <div className="flex flex-col min-h-screen items-center justify-center bg-surface p-6">
 
-            <main className="flex flex-col items-center justify-center gap-8 w-full max-w-2xl bg-background text-foreground border border-border rounded-3xl p-10 sm:p-16 text-center">
+            <main className="flex flex-col items-center justify-center gap-8 w-full max-w-2xl bg-background text-foreground rounded-3xl p-10 sm:p-16 text-center">
 
 				<Image
 					src="/support-logo.png"
