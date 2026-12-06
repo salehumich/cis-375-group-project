@@ -11,6 +11,7 @@ import type { Email } from "@/lib/emailTypes";
 import { useLanguage } from "@/components/LanguageProvider";
 import { translations } from "@/lib/translations";
 
+
 function InboxPage() {
     const { language } = useLanguage();
     const t = translations[language];
